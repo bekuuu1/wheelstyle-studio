@@ -5,46 +5,28 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { streamImage } from "@/lib/stream-image";
-import { formatPrice, type ShopifyProduct } from "@/lib/shopify";
+import { formatPrice } from "@/lib/shopify";
+import { wheelPrice, type Wheel } from "@/lib/wheels";
 import { useCartStore } from "@/stores/cartStore";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
 
-export function TryOn({ products, initialHandle }: { products: ShopifyProduct[]; initialHandle?: string }) {
+export function TryOn({ wheels, initialSlug }: { wheels: Wheel[]; initialSlug?: string }) {
   const [carFile, setCarFile] = useState<File | null>(null);
   const [carPreview, setCarPreview] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | undefined>(initialHandle ?? products[0]?.node.handle);
+  const [selected, setSelected] = useState<string | undefined>(initialSlug);
   const [result, setResult] = useState<string | null>(null);
   const [isFinal, setIsFinal] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const addItem = useCartStore((s) => s.addItem);
   const cartLoading = useCartStore((s) => s.isLoading);
   const { user } = useSession();
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
 
-  const save = async () => {
-    if (!user || !result || !product) return;
-    setSaving(true);
-    try {
-      const blob = await (await fetch(result)).blob();
-      const path = `${user.id}/${crypto.randomUUID()}.png`;
-      const up = await supabase.storage.from("try-ons").upload(path, blob, { contentType: "image/png" });
-      if (up.error) throw up.error;
-      const ins = await supabase.from("try_ons").insert({ product_handle: product.node.handle, product_title: product.node.title, image_path: path });
-      if (ins.error) throw ins.error;
-      setSaved(true);
-      toast.success("Saved to your garage");
-    } catch (e) {
-      toast.error("Could not save", { description: e instanceof Error ? e.message : String(e) });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const product = products.find((p) => p.node.handle === selected);
-  const wheelUrl = product?.node.images.edges[0]?.node.url;
+  const wheel = wheels.find((w) => w.slug === selected) ?? wheels[0];
+  const price = wheel ? wheelPrice(wheel) : null;
 
   const onFile = (file?: File) => {
     if (!file) return;
@@ -54,7 +36,7 @@ export function TryOn({ products, initialHandle }: { products: ShopifyProduct[];
   };
 
   const run = async () => {
-    if (!carFile || !wheelUrl) return;
+    if (!carFile || !wheel) return;
     setBusy(true);
     setResult(null);
     setIsFinal(false);
@@ -62,7 +44,7 @@ export function TryOn({ products, initialHandle }: { products: ShopifyProduct[];
     try {
       const form = new FormData();
       form.append("car", carFile);
-      form.append("wheelUrl", wheelUrl);
+      form.append("wheelUrl", wheel.image_url);
       await streamImage("/api/try-on", form, (src, final) => {
         setResult(src);
         setIsFinal(final);
@@ -74,18 +56,31 @@ export function TryOn({ products, initialHandle }: { products: ShopifyProduct[];
     }
   };
 
+  const save = async () => {
+    if (!user || !result || !wheel) return;
+    setSaving(true);
+    try {
+      const blob = await (await fetch(result)).blob();
+      const path = `${user.id}/${crypto.randomUUID()}.png`;
+      const up = await supabase.storage.from("try-ons").upload(path, blob, { contentType: "image/png" });
+      if (up.error) throw up.error;
+      const ins = await supabase.from("try_ons").insert({ product_handle: wheel.slug, product_title: wheel.title, image_path: path });
+      if (ins.error) throw ins.error;
+      setSaved(true);
+      toast.success("Saved to your garage");
+    } catch (e) {
+      toast.error("Could not save", { description: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const buy = async () => {
+    const product = wheel?.product;
     const variant = product?.node.variants.edges[0]?.node;
     if (!product || !variant) return;
-    await addItem({
-      product,
-      variantId: variant.id,
-      variantTitle: variant.title,
-      price: variant.price,
-      quantity: 1,
-      selectedOptions: variant.selectedOptions || [],
-    });
-    toast.success(`${product.node.title} added to cart`, { position: "top-center" });
+    await addItem({ product, variantId: variant.id, variantTitle: variant.title, price: variant.price, quantity: 1, selectedOptions: variant.selectedOptions || [] });
+    toast.success(`${wheel.title} added to cart`, { position: "top-center" });
   };
 
   return (
@@ -112,53 +107,55 @@ export function TryOn({ products, initialHandle }: { products: ShopifyProduct[];
 
       <div className="flex flex-col gap-4">
         <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Choose a wheel</p>
-        {products.length === 0 ? (
-          <p className="text-muted-foreground">No products found</p>
+        {wheels.length === 0 ? (
+          <p className="text-muted-foreground">No wheels yet</p>
         ) : (
           <div className="grid grid-cols-3 gap-2">
-            {products.map((p) => (
+            {wheels.map((w) => (
               <button
-                key={p.node.id}
-                onClick={() => setSelected(p.node.handle)}
-                className={cn("aspect-square overflow-hidden rounded-md border-2 bg-secondary transition-colors", selected === p.node.handle ? "border-primary" : "border-transparent hover:border-border")}
-                title={p.node.title}
+                key={w.id}
+                onClick={() => setSelected(w.slug)}
+                className={cn("aspect-square overflow-hidden rounded-md border-2 bg-card transition-colors", wheel?.slug === w.slug ? "border-primary" : "border-transparent hover:border-border")}
+                title={w.title}
               >
-                {p.node.images.edges[0] && <img src={p.node.images.edges[0].node.url} alt={p.node.title} className="h-full w-full object-cover" />}
+                <img src={w.image_url} alt={w.title} className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
         )}
-        {product && (
+        {wheel && (
           <div>
-            <h3 className="text-2xl">{product.node.title}</h3>
-            <p className="text-primary">{formatPrice(product.node.priceRange.minVariantPrice.amount, product.node.priceRange.minVariantPrice.currencyCode)}</p>
+            <h3 className="text-2xl">{wheel.title}</h3>
+            <p className="text-primary">{price ? `From ${formatPrice(price.amount, price.currencyCode)}` : "Coming soon"}</p>
           </div>
         )}
         <Button variant="outline" onClick={() => inputRef.current?.click()}>
           <Upload className="mr-2 h-4 w-4" /> {carFile ? "Change photo" : "Upload car photo"}
         </Button>
-        <Button size="lg" className="shadow-gold" onClick={run} disabled={!carFile || !wheelUrl || busy}>
+        <Button size="lg" className="shadow-gold" onClick={run} disabled={!carFile || !wheel || busy}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Sparkles className="mr-2 h-4 w-4" />Try it on</>}
         </Button>
         {result && isFinal && (
-          <div className="flex gap-2">
-            <Button className="flex-1" onClick={buy} disabled={cartLoading}>
-              <ShoppingBag className="mr-2 h-4 w-4" /> I like it — buy
-            </Button>
-            <Button variant="outline" size="icon" asChild>
-              <a href={result} download="my-car-new-wheels.png" aria-label="Download"><Download className="h-4 w-4" /></a>
-            </Button>
-          </div>
+          <>
+            <div className="flex gap-2">
+              <Button className="flex-1" onClick={buy} disabled={cartLoading || !wheel?.product}>
+                <ShoppingBag className="mr-2 h-4 w-4" /> {wheel?.product ? "I like it — buy" : "Not for sale yet"}
+              </Button>
+              <Button variant="outline" size="icon" asChild>
+                <a href={result} download="my-car-new-wheels.png" aria-label="Download"><Download className="h-4 w-4" /></a>
+              </Button>
+            </div>
+            {user ? (
+              <Button variant="secondary" onClick={save} disabled={saving || saved}>
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Bookmark className="mr-2 h-4 w-4" />{saved ? "Saved to garage" : "Save to my garage"}</>}
+              </Button>
+            ) : (
+              <Button variant="secondary" asChild>
+                <Link to="/auth"><Bookmark className="mr-2 h-4 w-4" />Sign in to save</Link>
+              </Button>
+            )}
+          </>
         )}
-        {result && isFinal && (user ? (
-          <Button variant="secondary" onClick={save} disabled={saving || saved}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Bookmark className="mr-2 h-4 w-4" />{saved ? "Saved to garage" : "Save to my garage"}</>}
-          </Button>
-        ) : (
-          <Button variant="secondary" asChild>
-            <Link to="/auth"><Bookmark className="mr-2 h-4 w-4" />Sign in to save</Link>
-          </Button>
-        ))}
       </div>
     </div>
   );
