@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { TryOn } from "@/components/TryOn";
-import { productsQuery } from "@/lib/queries";
+import { wheelsQuery } from "@/lib/wheels";
 
 export const Route = createFileRoute("/try-on")({
   head: () => ({
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/try-on")({
 });
 
 function TryOnPage() {
-  const { data: products = [] } = useQuery(productsQuery);
+  const { data: wheels = [] } = useQuery(wheelsQuery);
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
       <h1 className="text-5xl">Try wheels on your car</h1>
@@ -25,7 +25,7 @@ function TryOnPage() {
         <li><span className="font-semibold text-primary">2.</span> Pick a wheel</li>
         <li><span className="font-semibold text-primary">3.</span> Press “Try it on”</li>
       </ol>
-      <TryOn products={products} />
+      <TryOn wheels={wheels} />
     </div>
   );
 }

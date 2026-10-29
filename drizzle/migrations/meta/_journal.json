@@ -8,6 +8,13 @@
       "when": 1793302501512,
       "tag": "0000_profiles_and_tryons",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793303610191,
+      "tag": "0001_wheels_roles_admin",
+      "breakpoints": true
     }
   ]
 }

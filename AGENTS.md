@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Rules
-- Products, cart and checkout come only from Shopify Storefront API (src/lib/shopify.ts, src/stores/cartStore.ts) — no mock products; checkout must be the API-created URL.
+- The wheel catalog (names, pictures, visibility, featured) lives in the `wheels` table (src/lib/wheels.ts); price, sizes, cart and checkout come from the linked Shopify product via shopify_handle — checkout must be the Storefront-API-created URL, never mock products.
+- Admin access is the `admin` role in `user_roles` checked with `has_role()` in RLS; wheel pictures live in the private `wheel-images` bucket served by long-lived signed links because public buckets are blocked in this workspace.
 - AI wheel try-on runs through the server route /api/try-on (streams image edits from the AI gateway) — keeps the API key server-side and allows SSE streaming.
 - Customer accounts use Lovable Cloud auth; saved try-ons live in try_ons table + private try-ons storage bucket under {user_id}/ folders — RLS keeps each user's pictures private.

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Upload, CircleDot, ShoppingBag } from "lucide-react";
 import hero from "@/assets/hero-wheel.jpg";
 import { ProductCard } from "@/components/ProductCard";
-import { productsQuery } from "@/lib/queries";
+import { wheelsQuery } from "@/lib/wheels";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,7 +24,8 @@ const steps = [
 ];
 
 function Index() {
-  const { data: products = [] } = useQuery(productsQuery);
+  const { data: wheels = [] } = useQuery(wheelsQuery);
+  const featured = wheels.filter((w) => w.featured).slice(0, 3);
 
   return (
     <>
@@ -60,14 +61,14 @@ function Index() {
         ))}
       </section>
 
-      {products.length > 0 && (
+      {featured.length > 0 && (
         <section className="mx-auto max-w-7xl px-6 pb-24">
           <div className="mb-8 flex items-end justify-between">
             <h2 className="text-5xl">Featured</h2>
             <Link to="/wheels" className="text-primary hover:underline">See all</Link>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {products.slice(0, 3).map((p) => <ProductCard key={p.node.id} product={p} />)}
+            {featured.map((w) => <ProductCard key={w.id} wheel={w} />)}
           </div>
         </section>
       )}

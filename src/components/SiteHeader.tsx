@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Home, Sparkles, CircleDot, Car, LogIn, LogOut } from "lucide-react";
+import { Home, Sparkles, CircleDot, Car, LogIn, LogOut, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CartDrawer } from "@/components/CartDrawer";
 import { useSession } from "@/hooks/useSession";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { supabase } from "@/integrations/supabase/client";
 
 const tabs = [
@@ -15,6 +16,7 @@ const tabs = [
 
 export function SiteHeader() {
   const { user } = useSession();
+  const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
   const qc = useQueryClient();
 
@@ -44,6 +46,11 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          {isAdmin && (
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/admin"><Shield className="mr-2 h-4 w-4" /> Admin</Link>
+            </Button>
+          )}
           {user ? (
             <Button variant="ghost" size="sm" onClick={signOut}>
               <LogOut className="mr-2 h-4 w-4" /> Sign out

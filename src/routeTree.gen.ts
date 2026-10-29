@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as TryOnRouteImport } from './routes/try-on'
 import { Route as WheelsRouteImport } from './routes/wheels'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedGarageRouteImport } from './routes/_authenticated/garage'
 import { Route as ApiTryOnRouteImport } from './routes/api/try-on'
 import { Route as ProductHandleRouteImport } from './routes/product.$handle'
@@ -42,6 +43,11 @@ const WheelsRoute = WheelsRouteImport.update({
   path: '/wheels',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedGarageRoute = AuthenticatedGarageRouteImport.update({
   id: '/garage',
   path: '/garage',
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/try-on': typeof TryOnRoute
   '/wheels': typeof WheelsRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/garage': typeof AuthenticatedGarageRoute
   '/api/try-on': typeof ApiTryOnRoute
   '/product/$handle': typeof ProductHandleRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/try-on': typeof TryOnRoute
   '/wheels': typeof WheelsRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/garage': typeof AuthenticatedGarageRoute
   '/api/try-on': typeof ApiTryOnRoute
   '/product/$handle': typeof ProductHandleRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/try-on': typeof TryOnRoute
   '/wheels': typeof WheelsRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/garage': typeof AuthenticatedGarageRoute
   '/api/try-on': typeof ApiTryOnRoute
   '/product/$handle': typeof ProductHandleRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/try-on'
     | '/wheels'
+    | '/admin'
     | '/garage'
     | '/api/try-on'
     | '/product/$handle'
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/try-on'
     | '/wheels'
+    | '/admin'
     | '/garage'
     | '/api/try-on'
     | '/product/$handle'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/try-on'
     | '/wheels'
+    | '/_authenticated/admin'
     | '/_authenticated/garage'
     | '/api/try-on'
     | '/product/$handle'
@@ -165,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WheelsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/garage': {
       id: '/_authenticated/garage'
       path: '/garage'
@@ -190,10 +209,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedGarageRoute: typeof AuthenticatedGarageRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedGarageRoute: AuthenticatedGarageRoute,
 }
 
