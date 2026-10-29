@@ -4,6 +4,19 @@ import { editImage, imageSettings } from "@/lib/image-gateway.server";
 const PROMPT =
   "The first image is a customer's car. The second image is a wheel rim product. Replace every visible wheel rim on the car with this exact rim design, matching its spoke pattern, finish and color. Keep the car body, paint, tires, angle, lighting, background and everything else exactly the same. Correct perspective and scale for each wheel. Photorealistic.";
 
+function isAllowedWheelUrl(url: string) {
+  if (url.startsWith("https://cdn.shopify.com/")) return true;
+  try {
+    const u = new URL(url);
+    const hosts = [process.env["SUPABASE_URL"], process.env["VITE_SUPABASE_URL"]]
+      .filter(Boolean)
+      .map((h) => new URL(h as string).host);
+    return hosts.includes(u.host) && u.pathname.startsWith("/storage/v1/object/sign/wheel-images/");
+  } catch {
+    return false;
+  }
+}
+
 export const Route = createFileRoute("/api/try-on")({
   server: {
     handlers: {
@@ -13,7 +26,7 @@ export const Route = createFileRoute("/api/try-on")({
         const incoming = await request.formData();
         const car = incoming.get("car");
         const wheelUrl = incoming.get("wheelUrl");
-        if (!(car instanceof File) || typeof wheelUrl !== "string" || !wheelUrl.startsWith("https://cdn.shopify.com/")) {
+        if (!(car instanceof File) || typeof wheelUrl !== "string" || !isAllowedWheelUrl(wheelUrl)) {
           return new Response("A car photo and a wheel are required", { status: 400 });
         }
         const wheelRes = await fetch(wheelUrl);

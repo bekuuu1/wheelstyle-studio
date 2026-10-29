@@ -15,9 +15,11 @@ export interface Wheel {
   product: ShopifyProduct | null;
 }
 
-export async function fetchWheels(): Promise<Wheel[]> {
+export async function fetchWheels(includeHidden = false): Promise<Wheel[]> {
+  let q = supabase.from("wheels").select("*").order("sort_order").order("created_at");
+  if (!includeHidden) q = q.eq("visible", true);
   const [{ data, error }, products] = await Promise.all([
-    supabase.from("wheels").select("*").order("sort_order").order("created_at"),
+    q,
     fetchProducts(100).catch(() => [] as ShopifyProduct[]),
   ]);
   if (error) throw error;
@@ -27,7 +29,8 @@ export async function fetchWheels(): Promise<Wheel[]> {
   }));
 }
 
-export const wheelsQuery = queryOptions({ queryKey: ["wheels"], queryFn: fetchWheels });
+export const wheelsQuery = queryOptions({ queryKey: ["wheels"], queryFn: () => fetchWheels() });
+export const allWheelsQuery = queryOptions({ queryKey: ["wheels", "all"], queryFn: () => fetchWheels(true) });
 
 export function wheelPrice(w: Wheel) {
   return w.product?.node.priceRange.minVariantPrice ?? null;
