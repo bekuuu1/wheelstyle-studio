@@ -1,11 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Upload, CircleDot, ShoppingBag } from "lucide-react";
 import hero from "@/assets/hero-wheel.jpg";
-import { fetchProducts } from "@/lib/shopify";
 import { ProductCard } from "@/components/ProductCard";
-import { TryOn } from "@/components/TryOn";
-
-export const productsQuery = queryOptions({ queryKey: ["products"], queryFn: () => fetchProducts(24) });
+import { productsQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,46 +17,60 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const steps = [
+  { icon: Upload, title: "Upload your car", text: "A side photo works best." },
+  { icon: CircleDot, title: "Pick a wheel", text: "AI fits it on your car." },
+  { icon: ShoppingBag, title: "Love it? Buy it", text: "Secure checkout in one click." },
+];
+
 function Index() {
-  const { data: products = [], isLoading } = useQuery(productsQuery);
+  const { data: products = [] } = useQuery(productsQuery);
 
   return (
     <>
-      <section className="relative flex min-h-[85vh] items-center overflow-hidden">
+      <section className="relative flex min-h-[75vh] items-center overflow-hidden">
         <img src={hero} alt="Luxury car wheel" width={1920} height={1088} className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-fade" />
         <div className="relative mx-auto w-full max-w-7xl px-6">
           <p className="mb-4 text-xs uppercase tracking-[0.4em] text-primary">Forged · Chrome · Gold</p>
           <h1 className="max-w-2xl text-6xl leading-[0.95] md:text-8xl">
-            See them on <em className="text-chrome">your</em> car first.
+            See them on <em className="text-primary">your</em> car first.
           </h1>
           <p className="mt-6 max-w-md text-lg text-muted-foreground">
-            Upload a photo of your car, pick a wheel, and our AI fits it in seconds. Love it? Buy it.
+            Upload a photo of your car, pick a wheel, and our AI fits it in seconds.
           </p>
-          <a href="#try-on" className="mt-10 inline-flex items-center rounded-md bg-primary px-8 py-4 font-semibold text-primary-foreground shadow-gold transition-opacity hover:opacity-90">
-            Try wheels on my car
-          </a>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link to="/try-on" className="inline-flex items-center rounded-md bg-primary px-8 py-4 font-semibold text-primary-foreground shadow-gold transition-opacity hover:opacity-90">
+              Try wheels on my car
+            </Link>
+            <Link to="/wheels" className="inline-flex items-center rounded-md border bg-card px-8 py-4 font-semibold transition-colors hover:bg-secondary">
+              Browse wheels
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section id="try-on" className="mx-auto max-w-7xl scroll-mt-20 px-6 py-24">
-        <h2 className="mb-2 text-5xl">Virtual fitting</h2>
-        <p className="mb-10 text-muted-foreground">Your photo is only used to create your preview.</p>
-        <TryOn products={products} />
+      <section className="mx-auto grid max-w-7xl gap-6 px-6 py-20 md:grid-cols-3">
+        {steps.map((s, i) => (
+          <div key={s.title} className="rounded-xl border bg-card p-6">
+            <s.icon className="mb-4 h-8 w-8 text-primary" />
+            <h3 className="text-2xl">{i + 1}. {s.title}</h3>
+            <p className="text-muted-foreground">{s.text}</p>
+          </div>
+        ))}
       </section>
 
-      <section id="wheels" className="mx-auto max-w-7xl px-6 pb-24">
-        <h2 className="mb-10 text-5xl">The collection</h2>
-        {isLoading ? (
-          <p className="text-muted-foreground">Loading wheels…</p>
-        ) : products.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-16 text-center text-muted-foreground">No products found</div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((p) => <ProductCard key={p.node.id} product={p} />)}
+      {products.length > 0 && (
+        <section className="mx-auto max-w-7xl px-6 pb-24">
+          <div className="mb-8 flex items-end justify-between">
+            <h2 className="text-5xl">Featured</h2>
+            <Link to="/wheels" className="text-primary hover:underline">See all</Link>
           </div>
-        )}
-      </section>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {products.slice(0, 3).map((p) => <ProductCard key={p.node.id} product={p} />)}
+          </div>
+        </section>
+      )}
     </>
   );
 }

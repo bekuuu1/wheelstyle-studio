@@ -12,3 +12,4 @@
 ## Rules
 - Products, cart and checkout come only from Shopify Storefront API (src/lib/shopify.ts, src/stores/cartStore.ts) — no mock products; checkout must be the API-created URL.
 - AI wheel try-on runs through the server route /api/try-on (streams image edits from the AI gateway) — keeps the API key server-side and allows SSE streaming.
+- Customer accounts use Lovable Cloud auth; saved try-ons live in try_ons table + private try-ons storage bucket under {user_id}/ folders — RLS keeps each user's pictures private.
