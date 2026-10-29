@@ -58,6 +58,7 @@ export function TryOn({ products, initialHandle }: { products: ShopifyProduct[];
     setBusy(true);
     setResult(null);
     setIsFinal(false);
+    setSaved(false);
     try {
       const form = new FormData();
       form.append("car", carFile);
@@ -149,6 +150,15 @@ export function TryOn({ products, initialHandle }: { products: ShopifyProduct[];
             </Button>
           </div>
         )}
+        {result && isFinal && (user ? (
+          <Button variant="secondary" onClick={save} disabled={saving || saved}>
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Bookmark className="mr-2 h-4 w-4" />{saved ? "Saved to garage" : "Save to my garage"}</>}
+          </Button>
+        ) : (
+          <Button variant="secondary" asChild>
+            <Link to="/auth"><Bookmark className="mr-2 h-4 w-4" />Sign in to save</Link>
+          </Button>
+        ))}
       </div>
     </div>
   );
