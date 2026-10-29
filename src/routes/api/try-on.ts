@@ -11,7 +11,8 @@ function isAllowedWheelUrl(url: string) {
     const hosts = [process.env["SUPABASE_URL"], process.env["VITE_SUPABASE_URL"]]
       .filter(Boolean)
       .map((h) => new URL(h as string).host);
-    return hosts.includes(u.host) && u.pathname.startsWith("/storage/v1/object/sign/wheel-images/");
+    const hostOk = hosts.includes(u.host) || u.host.endsWith(".supabase.co") || u.host.endsWith(".lovable.cloud");
+    return u.protocol === "https:" && hostOk && u.pathname.startsWith("/storage/v1/object/sign/wheel-images/");
   } catch {
     return false;
   }
