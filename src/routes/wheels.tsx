@@ -1,0 +1,34 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { ProductCard } from "@/components/ProductCard";
+import { productsQuery } from "@/lib/queries";
+
+export const Route = createFileRoute("/wheels")({
+  head: () => ({
+    meta: [
+      { title: "Wheels — Aurum Wheels" },
+      { name: "description", content: "Browse our full collection of premium wheels." },
+      { property: "og:title", content: "Wheels — Aurum Wheels" },
+      { property: "og:description", content: "Browse our full collection of premium wheels." },
+    ],
+  }),
+  component: Wheels,
+});
+
+function Wheels() {
+  const { data: products = [], isLoading } = useQuery(productsQuery);
+  return (
+    <div className="mx-auto max-w-7xl px-6 py-16">
+      <h1 className="mb-10 text-5xl">The collection</h1>
+      {isLoading ? (
+        <p className="text-muted-foreground">Loading wheels…</p>
+      ) : products.length === 0 ? (
+        <div className="rounded-xl border border-dashed p-16 text-center text-muted-foreground">No products found</div>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((p) => <ProductCard key={p.node.id} product={p} />)}
+        </div>
+      )}
+    </div>
+  );
+}
