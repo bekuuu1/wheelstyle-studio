@@ -146,7 +146,10 @@ function WheelDialog({ draft, onClose, onSaved }: { draft: Draft; onClose: () =>
   };
 
   const save = async () => {
-    if (!d.title || !d.image_url) return toast.error("Name and picture are required");
+    if (!d.title || !d.image_url) {
+      toast.error("Name and picture are required");
+      return;
+    }
     setSaving(true);
     const row = {
       title: d.title,
@@ -161,7 +164,10 @@ function WheelDialog({ draft, onClose, onSaved }: { draft: Draft; onClose: () =>
       ? await supabase.from("wheels").update(row).eq("id", d.id)
       : await supabase.from("wheels").insert({ ...row, slug: `${slugify(d.title)}-${Math.random().toString(36).slice(2, 6)}` });
     setSaving(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Wheel saved");
     onSaved();
   };
