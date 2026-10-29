@@ -1,11 +1,14 @@
 import { useRef, useState } from "react";
-import { Upload, Sparkles, Loader2, Download, ShoppingBag } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Upload, Sparkles, Loader2, Download, ShoppingBag, Bookmark } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { streamImage } from "@/lib/stream-image";
 import { formatPrice, type ShopifyProduct } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
+import { useSession } from "@/hooks/useSession";
+import { supabase } from "@/integrations/supabase/client";
 
 export function TryOn({ products, initialHandle }: { products: ShopifyProduct[]; initialHandle?: string }) {
   const [carFile, setCarFile] = useState<File | null>(null);
@@ -17,6 +20,28 @@ export function TryOn({ products, initialHandle }: { products: ShopifyProduct[];
   const inputRef = useRef<HTMLInputElement>(null);
   const addItem = useCartStore((s) => s.addItem);
   const cartLoading = useCartStore((s) => s.isLoading);
+  const { user } = useSession();
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const save = async () => {
+    if (!user || !result || !product) return;
+    setSaving(true);
+    try {
+      const blob = await (await fetch(result)).blob();
+      const path = `${user.id}/${crypto.randomUUID()}.png`;
+      const up = await supabase.storage.from("try-ons").upload(path, blob, { contentType: "image/png" });
+      if (up.error) throw up.error;
+      const ins = await supabase.from("try_ons").insert({ product_handle: product.node.handle, product_title: product.node.title, image_path: path });
+      if (ins.error) throw ins.error;
+      setSaved(true);
+      toast.success("Saved to your garage");
+    } catch (e) {
+      toast.error("Could not save", { description: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const product = products.find((p) => p.node.handle === selected);
   const wheelUrl = product?.node.images.edges[0]?.node.url;
