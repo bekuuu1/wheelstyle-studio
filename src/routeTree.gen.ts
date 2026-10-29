@@ -10,6 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as TryOnRouteImport } from './routes/try-on'
+import { Route as WheelsRouteImport } from './routes/wheels'
+import { Route as AuthenticatedGarageRouteImport } from './routes/_authenticated/garage'
 import { Route as ApiTryOnRouteImport } from './routes/api/try-on'
 import { Route as ProductHandleRouteImport } from './routes/product.$handle'
 
@@ -17,6 +22,30 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TryOnRoute = TryOnRouteImport.update({
+  id: '/try-on',
+  path: '/try-on',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WheelsRoute = WheelsRouteImport.update({
+  id: '/wheels',
+  path: '/wheels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedGarageRoute = AuthenticatedGarageRouteImport.update({
+  id: '/garage',
+  path: '/garage',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiTryOnRoute = ApiTryOnRouteImport.update({
   id: '/api/try-on',
@@ -31,30 +60,70 @@ const ProductHandleRoute = ProductHandleRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/try-on': typeof TryOnRoute
+  '/wheels': typeof WheelsRoute
+  '/garage': typeof AuthenticatedGarageRoute
   '/api/try-on': typeof ApiTryOnRoute
   '/product/$handle': typeof ProductHandleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/try-on': typeof TryOnRoute
+  '/wheels': typeof WheelsRoute
+  '/garage': typeof AuthenticatedGarageRoute
   '/api/try-on': typeof ApiTryOnRoute
   '/product/$handle': typeof ProductHandleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/try-on': typeof TryOnRoute
+  '/wheels': typeof WheelsRoute
+  '/_authenticated/garage': typeof AuthenticatedGarageRoute
   '/api/try-on': typeof ApiTryOnRoute
   '/product/$handle': typeof ProductHandleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/try-on' | '/product/$handle'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/try-on'
+    | '/wheels'
+    | '/garage'
+    | '/api/try-on'
+    | '/product/$handle'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/try-on' | '/product/$handle'
-  id: '__root__' | '/' | '/api/try-on' | '/product/$handle'
+  to:
+    | '/'
+    | '/auth'
+    | '/try-on'
+    | '/wheels'
+    | '/garage'
+    | '/api/try-on'
+    | '/product/$handle'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/try-on'
+    | '/wheels'
+    | '/_authenticated/garage'
+    | '/api/try-on'
+    | '/product/$handle'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  TryOnRoute: typeof TryOnRoute
+  WheelsRoute: typeof WheelsRoute
   ApiTryOnRoute: typeof ApiTryOnRoute
   ProductHandleRoute: typeof ProductHandleRoute
 }
@@ -67,6 +136,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/try-on': {
+      id: '/try-on'
+      path: '/try-on'
+      fullPath: '/try-on'
+      preLoaderRoute: typeof TryOnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wheels': {
+      id: '/wheels'
+      path: '/wheels'
+      fullPath: '/wheels'
+      preLoaderRoute: typeof WheelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/garage': {
+      id: '/_authenticated/garage'
+      path: '/garage'
+      fullPath: '/garage'
+      preLoaderRoute: typeof AuthenticatedGarageRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/try-on': {
       id: '/api/try-on'
@@ -85,8 +189,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedGarageRoute: typeof AuthenticatedGarageRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedGarageRoute: AuthenticatedGarageRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  TryOnRoute: TryOnRoute,
+  WheelsRoute: WheelsRoute,
   ApiTryOnRoute: ApiTryOnRoute,
   ProductHandleRoute: ProductHandleRoute,
 }
