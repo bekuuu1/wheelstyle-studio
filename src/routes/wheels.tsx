@@ -10,6 +10,8 @@ export const Route = createFileRoute("/wheels")({
       { name: "description", content: "Browse our full collection of premium wheels." },
       { property: "og:title", content: "Wheels — Aurum Wheels" },
       { property: "og:description", content: "Browse our full collection of premium wheels." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Wheels,

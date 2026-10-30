@@ -10,6 +10,8 @@ export const Route = createFileRoute("/try-on")({
       { name: "description", content: "Upload your car photo and see our wheels on it with AI." },
       { property: "og:title", content: "Try On — Aurum Wheels" },
       { property: "og:description", content: "See our wheels on your own car with AI." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: TryOnPage,

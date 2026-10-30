@@ -16,6 +16,8 @@ export const Route = createFileRoute("/product/$handle")({
       { name: "description", content: "View this wheel, try it on your own car with AI, and add it to your cart." },
       { property: "og:title", content: "Wheel details — Aurum Wheels" },
       { property: "og:description", content: "Try this wheel on your car with AI, then buy." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ProductPage,

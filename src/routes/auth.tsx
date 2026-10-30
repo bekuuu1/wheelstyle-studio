@@ -14,6 +14,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Sign in or create an account to save your wheel try-ons." },
       { property: "og:title", content: "Sign in — Aurum Wheels" },
       { property: "og:description", content: "Save your wheel try-ons in your garage." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AuthPage,

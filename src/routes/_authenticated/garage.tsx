@@ -11,6 +11,8 @@ export const Route = createFileRoute("/_authenticated/garage")({
       { name: "description", content: "Your saved wheel try-on pictures." },
       { property: "og:title", content: "My Garage — Aurum Wheels" },
       { property: "og:description", content: "Your saved wheel try-on pictures." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Garage,

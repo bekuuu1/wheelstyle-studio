@@ -60,7 +60,7 @@ export async function streamImage(
         return;
       sawAnyEvent = true;
       if (!payload?.b64_json) {
-        streamError = "Image event contained no image";
+        streamError = "The image provider returned no photo. No image was created.";
         return;
       }
       const b64 = payload.b64_json;
