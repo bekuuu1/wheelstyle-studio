@@ -12,6 +12,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Upload a photo of your car, see our luxury wheels fitted on it with AI, and buy the set you love." },
       { property: "og:title", content: "Aurum Wheels — Try rims on your car" },
       { property: "og:description", content: "Upload your car, try on premium wheels with AI, then buy." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,

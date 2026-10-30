@@ -1,0 +1,3 @@
+- [x] Connect wheel try-on image generation to Gemini.
+- [x] Keep the original photo visible and append separate generated results below it.
+- [ ] Verify a finished Gemini photo in the app — blocked: the live Gemini response completed without image data; no finished photo was returned.

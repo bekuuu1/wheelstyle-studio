@@ -22,6 +22,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "description", content: "Manage wheels and customers." },
       { property: "og:title", content: "Admin — Aurum Wheels" },
       { property: "og:description", content: "Manage wheels and customers." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),

@@ -42,12 +42,16 @@ export const Route = createFileRoute("/api/try-on")({
         if (typeof stream === "string") form.set("stream", stream);
 
         const upstream = await editImage({ ...imageSettings, apiKey }, form);
+        const headers = new Headers({
+          "Content-Type": upstream.headers.get("Content-Type") ?? "application/json",
+          "Cache-Control": "no-cache",
+        });
+        upstream.headers.forEach((value, key) => {
+          if (key.toLowerCase().startsWith("x-lovable-aig-")) headers.set(key, value);
+        });
         return new Response(upstream.body, {
           status: upstream.status,
-          headers: {
-            "Content-Type": upstream.headers.get("Content-Type") ?? "application/json",
-            "Cache-Control": "no-cache",
-          },
+          headers,
         });
       },
     },
