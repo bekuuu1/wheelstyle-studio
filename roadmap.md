@@ -1,0 +1,3 @@
+- [ ] Connect wheel try-on image generation to Gemini.
+- [ ] Keep the original photo visible and append separate generated results below it.
+- [ ] Verify generation and results in the app.
